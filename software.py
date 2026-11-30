@@ -1,52 +1,95 @@
-patient_name = input("Enter name of patient:")
-age = int(input("Enter the age of patient:"))
-sex = input("male/female:")
-weight = float(input("Enter your body weight:"))
-address = input("Enter the address of patient:")
-name = input("doctor's name:")
-sign = input("signature")
+from datetime import datetime
 
-# date to be added import datetime
 
-complaint = input("What is the the patient complaining?:")
-suggession = input("Suggested diagnosis:")
+def prompt(label):
+    while True:
+        value = input(f"{label}: ").strip()
+        if value:
+            return value
+        print("This field cannot be empty. Please try again.")
 
-print("===PATIENT INFORMATIONS===")
-print(f"Patient name:", patient_name)
-print(f"Age:", age)
-print(f"Sex:", sex)
-print(f"weight:" , weight)
-print(f"address:", address)
-# date to be displayed print(f"date:",datetime)
-print("==========================")
 
-print(f"Patient complain(s):", complaint)
-print(f"Suggested Diagnosis:", suggession)
+def prompt_number(label, number_type=float):
+    while True:
+        try:
+            value = number_type(prompt(label))
+            if value < 0:
+                raise ValueError
+            return value
+        except ValueError:
+            kind = "whole number" if number_type is int else "number"
+            print(f"Please enter a valid {kind}.")
 
-print("==ROUTINE BLOOD EXAMINATION==")
-print("1. blood smear......")
-print("2. MRDT....")
-print("3. hemoglobin.....")
-print("4. blood group....")
-print("5. blood glucose.....")
-print("6. RBG.....")
-print("7. FBG.....")
-print("8. ESR......")
-print("others......")
-print("===============================")
 
-print ("===ROUTINE URINE EXAMINATION===")
-print("Macroscopic.....")
-print("Microscopic")
-print("urobilinegen..........blood.......")
-print("protein...........keton...........")
-print("glucose...........s.gravity......")
-print("pH...leukocytes....Nitrate.......")
+def print_section(title):
+    print(f"\n{title}")
+    print("-" * len(title))
 
-print("-----SEROLOGICAL TEST-----")
-print("widaltest, vdrl,upt,rpt,h-pylori")
 
-print("-----------------------------")
-print(f"Doctor's name:", name)
-print(f"signature:", sign)
-print("-----------------------------")
+print("=" * 44)
+print("          PATIENT TEST REQUEST")
+print("=" * 44)
+
+patient_name = prompt("Patient name")
+age = prompt_number("Age", int)
+sex = prompt("Sex (Male/Female)").title()
+weight = prompt_number("Body weight (kg)")
+address = prompt("Address")
+doctor_name = prompt("Doctor's name")
+signature = prompt("Signature")
+complaint = prompt("Patient complaint")
+diagnosis = prompt("Suggested diagnosis")
+
+print_section("PATIENT INFORMATION")
+print(f"Patient Name : {patient_name}")
+print(f"Age          : {age}")
+print(f"Sex          : {sex}")
+print(f"Weight       : {weight:g} kg")
+print(f"Address      : {address}")
+print(f"Date         : {datetime.now().strftime('%d %B %Y, %I:%M %p')}")
+
+print_section("CLINICAL INFORMATION")
+print(f"Complaint    : {complaint}")
+print(f"Diagnosis    : {diagnosis}")
+
+print_section("ROUTINE BLOOD EXAMINATION")
+blood_tests = [
+    "Blood smear",
+    "Malaria Rapid Diagnostic Test (MRDT)",
+    "Hemoglobin",
+    "Blood group",
+    "Blood glucose",
+    "Random blood glucose (RBG)",
+    "Fasting blood glucose (FBG)",
+    "Erythrocyte sedimentation rate (ESR)",
+]
+for test in blood_tests:
+    print(f"[ ] {test}")
+print("[ ] Other: ______________________________")
+
+print_section("ROUTINE URINE EXAMINATION")
+urine_tests = [
+    "Macroscopic examination",
+    "Microscopic examination",
+    "Urobilinogen",
+    "Blood",
+    "Protein",
+    "Ketones",
+    "Glucose",
+    "Specific gravity",
+    "pH",
+    "Leukocytes",
+    "Nitrite",
+]
+for test in urine_tests:
+    print(f"[ ] {test}")
+
+print_section("SEROLOGICAL TESTS")
+serological_tests = ["Widal test", "VDRL", "Pregnancy test (UPT)", "RPR", "H. pylori"]
+for test in serological_tests:
+    print(f"[ ] {test}")
+
+print_section("AUTHORIZATION")
+print(f"Doctor's name : {doctor_name}")
+print(f"Signature     : {signature}")
+print("-" * 44)
