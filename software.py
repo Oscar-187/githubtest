@@ -1,0 +1,52 @@
+patient_name = input("Enter name of patient:")
+age = int(input("Enter the age of patient:"))
+sex = input("male/female:")
+weight = float(input("Enter your body weight:"))
+address = input("Enter the address of patient:")
+name = input("doctor's name:")
+sign = input("signature")
+
+# date to be added import datetime
+
+complaint = input("What is the the patient complaining?:")
+suggession = input("Suggested diagnosis:")
+
+print("===PATIENT INFORMATIONS===")
+print(f"Patient name:", patient_name)
+print(f"Age:", age)
+print(f"Sex:", sex)
+print(f"weight:" , weight)
+print(f"address:", address)
+# date to be displayed print(f"date:",datetime)
+print("==========================")
+
+print(f"Patient complain(s):", complaint)
+print(f"Suggested Diagnosis:", suggession)
+
+print("==ROUTINE BLOOD EXAMINATION==")
+print("1. blood smear......")
+print("2. MRDT....")
+print("3. hemoglobin.....")
+print("4. blood group....")
+print("5. blood glucose.....")
+print("6. RBG.....")
+print("7. FBG.....")
+print("8. ESR......")
+print("others......")
+print("===============================")
+
+print ("===ROUTINE URINE EXAMINATION===")
+print("Macroscopic.....")
+print("Microscopic")
+print("urobilinegen..........blood.......")
+print("protein...........keton...........")
+print("glucose...........s.gravity......")
+print("pH...leukocytes....Nitrate.......")
+
+print("-----SEROLOGICAL TEST-----")
+print("widaltest, vdrl,upt,rpt,h-pylori")
+
+print("-----------------------------")
+print(f"Doctor's name:", name)
+print(f"signature:", sign)
+print("-----------------------------")
