@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hospital Dashboard</title>
+<style>
+  :root {
+    --primary: #0b6e8a;
+    --primary-dark: #084c61;
+    --accent: #d93a3a;
+    --bg: #f3f7f9;
+    --card: #ffffff;
+    --text: #1d2b33;
+    --muted: #5d6f7a;
+    --border: #dbe5ea;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+    color: #fff;
+    padding: 40px 20px 60px;
+    text-align: center;
+  }
+  .logo {
+    width: 84px; height: 84px; margin: 0 auto 14px;
+    background: #fff; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo svg { width: 48px; height: 48px; }
+  header h1 { font-size: 2rem; letter-spacing: .5px; }
+  header .tagline { opacity: .9; font-style: italic; margin-top: 6px; }
+  header .badge {
+    display: inline-block; margin-top: 14px; padding: 4px 14px;
+    border: 1px solid rgba(255,255,255,.6); border-radius: 20px; font-size: .85rem;
+  }
+  main {
+    max-width: 1000px; margin: -35px auto 40px; padding: 0 16px;
+    display: grid; gap: 18px;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 10px; padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.05);
+  }
+  .card.wide { grid-column: 1 / -1; }
+  .card h2 {
+    font-size: 1.05rem; color: var(--primary-dark);
+    border-bottom: 2px solid var(--primary); padding-bottom: 6px; margin-bottom: 12px;
+  }
+  dl { display: grid; grid-template-columns: 130px 1fr; gap: 8px 10px; font-size: .95rem; }
+  dt { color: var(--muted); font-weight: 600; }
+  dd { word-break: break-word; }
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag {
+    background: #e4f2f6; color: var(--primary-dark);
+    padding: 4px 12px; border-radius: 14px; font-size: .88rem;
+  }
+  .dept-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .dept-card { border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+  .dept-card summary {
+    padding: 12px 14px; cursor: pointer; color: var(--primary-dark);
+    font-weight: 700; list-style: none;
+  }
+  .dept-card summary::-webkit-details-marker { display: none; }
+  .dept-card summary::after { content: "+"; float: right; margin-left: 8px; }
+  .dept-card[open] summary::after { content: "−"; }
+  .dept-card summary:focus-visible { outline-offset: -3px; border-radius: 8px; }
+  .dept-content { padding: 0 14px 14px; }
+  .dept-content h3 { margin: 8px 0 4px; font-size: .92rem; color: var(--text); }
+  .dept-content ul { padding-left: 20px; font-size: .9rem; }
+  .emergency { background: #fff1f1; border-color: #f1c0c0; }
+  .emergency h2 { color: var(--accent); border-color: var(--accent); }
+  .emergency .big { font-size: 1.8rem; font-weight: 700; color: var(--accent); text-decoration: none; }
+  .emergency .big:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+  .status { display: inline-block; padding: 3px 12px; border-radius: 14px; font-weight: 600; font-size: .85rem; }
+  .open { background: #dff5e3; color: #1b7a34; }
+  .closed { background: #fde3e3; color: #a42a2a; }
+  table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+  th, td { padding: 6px 4px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { color: var(--muted); }
+  tr.today { background: #eaf6f9; font-weight: 600; }
+  :focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+  footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 0 16px 30px; }
+  @media print {
+    header { background: var(--primary-dark) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { background: #fff; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo" aria-hidden="true">
+    <svg viewBox="0 0 48 48"><rect x="18" y="6" width="12" height="36" rx="3" fill="#d93a3a"/><rect x="6" y="18" width="36" height="12" rx="3" fill="#d93a3a"/></svg>
+  </div>
+  <h1 id="name"></h1>
+  <p class="tagline" id="motto"></p>
+  <span class="badge" id="level"></span>
+</header>
+
+<main aria-label="Hospital information dashboard">
+  <section class="card">
+    <h2>General Information</h2>
+    <dl id="general"></dl>
+  </section>
+
+  <section class="card">
+    <h2>Contact &amp; Location</h2>
+    <dl id="contact"></dl>
+  </section>
+
+  <section class="card emergency">
+    <h2>Emergency</h2>
+    <a class="big" id="emergencyPhone"></a>
+    <p style="margin-top:6px">Ambulance &amp; Emergency Department — <strong>24 hours, 7 days a week</strong></p>
+  </section>
+
+  <section class="card">
+    <h2>Operating Hours</h2>
+    <p style="margin-bottom:10px">Outpatient (OPD) now: <span id="status" class="status" role="status" aria-live="polite"></span></p>
+    <p style="margin-bottom:10px; color:var(--muted); font-size:.88rem">Hours shown in Dar es Salaam local time.</p>
+    <table>
+      <thead><tr><th scope="col">Day</th><th scope="col">Outpatient hours</th></tr></thead>
+      <tbody id="hours"></tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2>Capacity</h2>
+    <dl id="capacity"></dl>
+  </section>
+
+  <section class="card">
+    <h2>Leadership</h2>
+    <dl id="leadership"></dl>
+  </section>
+
+  <section class="card wide">
+    <h2>Departments &amp; Services</h2>
+    <p style="margin:10px 0">Open a department to view example services and typical care-team roles.</p>
+    <div class="dept-grid" id="departments"></div>
+  </section>
+
+  <section class="card wide">
+    <h2>Mission &amp; Vision</h2>
+    <dl>
+      <dt>Mission</dt><dd id="mission"></dd>
+      <dt>Vision</dt><dd id="vision"></dd>
+    </dl>
+  </section>
+
+  <section class="card wide">
+    <h2>Accreditation &amp; Insurance</h2>
+    <dl>
+      <dt>Accreditation</dt><dd id="accreditation"></dd>
+      <dt>Insurance accepted</dt><dd id="insurance"></dd>
+    </dl>
+  </section>
+</main>
+
+<footer id="footer"></footer>
+
+<script>
+/* ============================================================
+   EDIT THIS OBJECT ONLY — all details below are SAMPLE DATA.
+   Replace with your hospital's real information.
+   ============================================================ */
+const hospital = {
+  name: "Bahari Referral Hospital",
+  motto: "Compassionate care, trusted by the community",
+  level: "Regional Referral Hospital",
+  general: {
+    "Established": "1998",
+    "Ownership": "Public–Private Partnership",
+    "Registration No.": "HFR-000000 (sample)",
+    "License No.": "MOH/LIC/0000 (sample)",
+    "Type": "General & Teaching Hospital"
+  },
+  contact: {
+    "Address": "Ocean Road, Ilala District",
+    "City / Region": "Dar es Salaam, Tanzania",
+    "Phone": "+255744888186",
+    "Email": "info@bahari-hospital.example",
+    "Website": "www.bahari-hospital.example",
+    "GPS": "-6.8160, 39.2880"
+  },
+  emergencyPhone: "+255744888186",
+  timeZone: "Africa/Dar_es_Salaam",
+  // null = closed
+  hours: {
+    Monday:    ["07:30", "17:00"],
+    Tuesday:   ["07:30", "17:00"],
+    Wednesday: ["07:30", "17:00"],
+    Thursday:  ["07:30", "17:00"],
+    Friday:    ["07:30", "17:00"],
+    Saturday:  ["08:00", "13:00"],
+    Sunday:    null
+  },
+  capacity: {
+    "Bed capacity": "320",
+    "ICU beds": "24",
+    "Operating theatres": "6",
+    "Doctors": "85",
+    "Nurses & midwives": "260"
+  },
+  leadership: {
+    "Medical Director": "Dr. A. Mwakyusa",
+    "Hospital Administrator": "Ms. B. Komba",
+    "Matron-in-Charge": "Mrs. C. Massawe"
+  },
+  departments: [
+    {
+      name: "Emergency & Trauma",
+      careTeam: ["Emergency clinicians", "Emergency and trauma nurses"],
+      services: ["Emergency assessment and triage", "Initial stabilization and urgent care", "Trauma assessment and onward referral"]
+    },
+    {
+      name: "Outpatient (OPD)",
+      careTeam: ["Doctors and clinical officers", "Outpatient nurses"],
+      services: ["General consultations", "Follow-up visits", "Referral to specialist clinics when needed"]
+    },
+    {
+      name: "Inpatient Wards",
+      careTeam: ["Ward doctors", "Inpatient nurses"],
+      services: ["Inpatient medical and nursing care", "Monitoring during admission", "Discharge planning and follow-up coordination"]
+    },
+    {
+      name: "Maternity & Obstetrics",
+      careTeam: ["Obstetric clinicians", "Midwives and maternity nurses"],
+      services: ["Antenatal care", "Labour and delivery care", "Postnatal care for mothers and newborns"]
+    },
+    {
+      name: "Paediatrics",
+      careTeam: ["Paediatric clinicians", "Paediatric nurses"],
+      services: ["Child health assessment", "Care for common childhood illnesses", "Growth and development follow-up"]
+    },
+    {
+      name: "General Surgery",
+      careTeam: ["Surgeons", "Theatre and recovery nurses"],
+      services: ["Surgical consultations", "Surgical procedures where available", "Post-operative review and care"]
+    },
+    {
+      name: "Internal Medicine",
+      careTeam: ["Internal medicine clinicians", "Medical nurses"],
+      services: ["Adult medical consultations", "Assessment and follow-up of ongoing conditions", "Coordination of specialist care"]
+    },
+    {
+      name: "Intensive Care (ICU)",
+      careTeam: ["Critical care clinicians", "Critical care nurses"],
+      services: ["Care and close monitoring for critically ill patients", "Ongoing clinical review", "Coordination with specialist teams"]
+    },
+    {
+      name: "Laboratory",
+      careTeam: ["Laboratory professionals", "Sample collection staff"],
+      services: ["Sample collection", "Laboratory diagnostic testing", "Reporting results to the requesting clinical team"]
+    },
+    {
+      name: "Radiology & Imaging",
+      careTeam: ["Radiology clinicians", "Radiographers"],
+      services: ["Diagnostic imaging such as X-ray or ultrasound where available", "Image review and reporting", "Coordination with referring clinicians"]
+    },
+    {
+      name: "Pharmacy",
+      careTeam: ["Pharmacists", "Pharmacy staff"],
+      services: ["Dispensing prescribed medicines", "Medication-use information", "Prescription and medicine-supply queries"]
+    },
+    {
+      name: "Dental",
+      careTeam: ["Dentists", "Dental nurses"],
+      services: ["Dental assessment", "Common dental treatments where available", "Oral health guidance"]
+    },
+    {
+      name: "Eye Clinic",
+      careTeam: ["Eye-care clinicians", "Ophthalmic nurses"],
+      services: ["Eye assessment", "Vision checks where available", "Treatment or referral for eye conditions"]
+    },
+    {
+      name: "Physiotherapy",
+      careTeam: ["Physiotherapists"],
+      services: ["Movement and function assessment", "Individual rehabilitation planning", "Guided exercises and mobility support"]
+    },
+    {
+      name: "HIV/AIDS Care & Treatment",
+      careTeam: ["HIV-care clinicians", "Nurses and counsellors"],
+      services: ["HIV testing and counselling where available", "Treatment follow-up", "Adherence support and referral"]
+    },
+    {
+      name: "Mental Health",
+      careTeam: ["Mental health clinicians", "Mental health nurses and counsellors"],
+      services: ["Mental health assessment", "Supportive counselling where available", "Care planning and referral to specialist services"]
+    },
+    {
+      name: "Blood Bank",
+      careTeam: ["Transfusion laboratory professionals", "Donor-care staff"],
+      services: ["Blood grouping and compatibility testing", "Blood collection and storage where authorized", "Coordination of blood issue for clinical care"]
+    }
+  ],
+  mission: "To deliver safe, affordable and quality healthcare services through skilled and caring professionals.",
+  vision: "To be the leading centre of excellence in patient care, training and research in the region.",
+  accreditation: "Ministry of Health licensed; ISO 9001 (sample)",
+  insurance: "NHIF, Private insurers, Corporate schemes, Self-pay"
+};
+
+/* ----------------------- rendering ----------------------- */
+const $ = id => document.getElementById(id);
+
+function fillDL(el, obj) {
+  const fragment = document.createDocumentFragment();
+  Object.entries(obj).forEach(([key, value]) => {
+    const term = document.createElement("dt");
+    const description = document.createElement("dd");
+    term.textContent = key;
+    description.textContent = value;
+    fragment.append(term, description);
+  });
+  el.replaceChildren(fragment);
+}
+
+document.title = "Hospital Dashboard — " + hospital.name;
+$("name").textContent = hospital.name;
+$("motto").textContent = "“" + hospital.motto + "”";
+$("level").textContent = hospital.level;
+fillDL($("general"), hospital.general);
+fillDL($("contact"), hospital.contact);
+fillDL($("capacity"), hospital.capacity);
+fillDL($("leadership"), hospital.leadership);
+$("emergencyPhone").textContent = "☎ " + hospital.emergencyPhone;
+$("emergencyPhone").href = "tel:" + hospital.emergencyPhone.replace(/[^\d+]/g, "");
+$("mission").textContent = hospital.mission;
+$("vision").textContent = hospital.vision;
+$("accreditation").textContent = hospital.accreditation;
+$("insurance").textContent = hospital.insurance;
+
+const departmentCards = document.createDocumentFragment();
+hospital.departments.forEach(department => {
+  const card = document.createElement("details");
+  const name = document.createElement("summary");
+  const content = document.createElement("div");
+  const servicesHeading = document.createElement("h3");
+  const servicesList = document.createElement("ul");
+  const teamHeading = document.createElement("h3");
+  const teamList = document.createElement("ul");
+
+  card.className = "dept-card";
+  name.textContent = department.name;
+  content.className = "dept-content";
+  servicesHeading.textContent = "Example services";
+  teamHeading.textContent = "Typical care team (example)";
+  department.services.forEach(service => {
+    const item = document.createElement("li");
+    item.textContent = service;
+    servicesList.append(item);
+  });
+  department.careTeam.forEach(role => {
+    const item = document.createElement("li");
+    item.textContent = role;
+    teamList.append(item);
+  });
+
+  content.append(servicesHeading, servicesList, teamHeading, teamList);
+  card.append(name, content);
+  departmentCards.append(card);
+});
+$("departments").replaceChildren(departmentCards);
+
+const hospitalClock = new Intl.DateTimeFormat("en-US", {
+  timeZone: hospital.timeZone,
+  weekday: "long",
+  hour: "2-digit",
+  minute: "2-digit",
+  year: "numeric",
+  hourCycle: "h23"
+});
+
+function getHospitalTime(date) {
+  const parts = hospitalClock.formatToParts(date);
+  const getPart = type => parts.find(part => part.type === type).value;
+  return {
+    day: getPart("weekday"),
+    minutes: Number(getPart("hour")) * 60 + Number(getPart("minute")),
+    year: getPart("year")
+  };
+}
+
+Object.entries(hospital.hours).forEach(([day, hours]) => {
+  const row = document.createElement("tr");
+  const dayCell = document.createElement("td");
+  const hoursCell = document.createElement("td");
+  row.dataset.day = day;
+  dayCell.textContent = day;
+  hoursCell.textContent = hours ? hours[0] + " – " + hours[1] : "Closed";
+  row.append(dayCell, hoursCell);
+  $("hours").append(row);
+});
+
+function updateOpenStatus() {
+  const clock = getHospitalTime(new Date());
+  const hours = hospital.hours[clock.day];
+  const isOpen = Boolean(hours) &&
+    clock.minutes >= toMinutes(hours[0]) &&
+    clock.minutes < toMinutes(hours[1]);
+
+  $("status").textContent = isOpen ? "Open" : "Closed";
+  $("status").className = "status " + (isOpen ? "open" : "closed");
+  $("hours").querySelectorAll("tr").forEach(row => {
+    row.classList.toggle("today", row.dataset.day === clock.day);
+  });
+}
+
+function toMinutes(time) {
+  const [hours, minutes] = time.split(":").map(Number);
+  return hours * 60 + minutes;
+}
+
+const currentYear = getHospitalTime(new Date()).year;
+$("footer").textContent =
+  "© " + currentYear + " " + hospital.name +
+  " · Sample data — update the `hospital` object in this file.";
+updateOpenStatus();
+window.setInterval(updateOpenStatus, 60_000);
+</script>
+</body>
+</html>
